@@ -1,0 +1,193 @@
+<div class="min-h-screen bg-white px-6 py-10">
+  <div class="mx-auto max-w-6xl space-y-6">
+    <header>
+      <div>
+        <img
+          src="/naologic-logo.svg"
+          alt="Naologic"
+          class="h-[10px] w-auto"
+        />
+        <h1
+          class="text-[#1f2340]"
+          style="font-size: 24px; font-style: medium; margin-top: 74px; margin-bottom: 34px;"
+        >
+          Work Orders
+        </h1>
+      </div>
+      <div class="timescale-block">
+        <span class="text-sm font-medium text-[#8b90a7]">Timescale</span>
+        <ng-select
+          class="timescale-select"
+          [items]="zoomLevels"
+          [clearable]="false"
+          [searchable]="false"
+          [formControl]="zoomControl"
+        ></ng-select>
+      </div>
+    </header>
+
+    <section class="rounded-none border border-[#e8ebf3] bg-white shadow-sm">
+      <div class="timeline-layout">
+        <div class="timeline-left">
+          <div class="timeline-cell timeline-header">Work Center</div>
+          <div
+            class="timeline-cell timeline-row-label"
+            *ngFor="let center of workCenters; trackBy: trackCenter"
+            [style.height.px]="rowHeightsByCenter[center.docId] || 68"
+            [class.is-hovered]="hoveredCenterId === center.docId"
+          >
+            {{ center.data.name }}
+          </div>
+        </div>
+
+        <div class="timeline-right">
+          <div #timelineScroll class="timeline-scroll">
+            <div class="timeline-header-row" [style.width.px]="gridWidth">
+              <div
+                class="timeline-header-cell"
+                *ngFor="let segment of headerSegments"
+                [style.width.px]="segment.width"
+              >
+                {{ segment.label }}
+              </div>
+              <div
+                class="timeline-today"
+                [class.is-hidden]="todayOffset < 0 || todayOffset > gridWidth"
+                [style.left.px]="todayOffset"
+              >
+                <span>Today</span>
+              </div>
+            </div>
+
+            <div
+              class="timeline-row"
+              *ngFor="let center of workCenters; trackBy: trackCenter"
+            >
+              <div
+                class="timeline-row-grid"
+                [style.width.px]="gridWidth"
+                [style.height.px]="rowHeightsByCenter[center.docId] || 68"
+                [style.--px-per-day.px]="pxPerDay"
+                [class.is-month]="isMonthZoom()"
+                (mouseenter)="setHoverCenter(center.docId)"
+                (mouseleave)="setHoverCenter(null)"
+                (click)="onGridClick($event, center.docId)"
+              >
+                <div
+                  class="timeline-month-guides"
+                  *ngIf="isMonthZoom()"
+                  aria-hidden="true"
+                >
+                  <div
+                    class="timeline-month-guide"
+                    *ngFor="let segment of headerSegments"
+                    [style.width.px]="segment.width"
+                  ></div>
+                </div>
+                <span class="timeline-row-hint">Click to add dates</span>
+                <div
+                  class="work-order"
+                  *ngFor="let view of visibleOrdersByCenter[center.docId]; trackBy: trackOrder"
+                  [style.left.px]="view.left"
+                  [style.top.px]="view.top"
+                  [style.width.px]="view.width"
+                  [ngClass]="getStatusClass(view.order)"
+                  (click)="$event.stopPropagation()"
+                >
+                  <div class="work-order-content">
+                    <div class="work-order-title">{{ view.order.data.name }}</div>
+                    <div class="work-order-actions">
+                      <span class="work-order-badge">{{ getBadgeLabel(view.order) }}</span>
+                      <div ngbDropdown class="work-order-menu" (click)="$event.stopPropagation()">
+                        <button class="menu-trigger" ngbDropdownToggle aria-label="Actions">
+                          <i class="fa-solid fa-ellipsis"></i>
+                        </button>
+                        <div ngbDropdownMenu class="menu-panel">
+                          <button ngbDropdownItem (click)="openEditPanel(view.order)">Edit</button>
+                          <button ngbDropdownItem class="delete" (click)="deleteOrder(view.order)">Delete</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="panel-backdrop" *ngIf="panelOpen" (click)="closePanel()">
+  <aside class="panel" (click)="$event.stopPropagation()">
+    <div class="panel-header">
+      <div class="panel-header-text">
+        <h2>Work Order Details</h2>
+        <p>Specify the dates, name and status for this order</p>
+      </div>
+      <div class="panel-actions">
+        <button class="btn-secondary" type="button" (click)="closePanel()">Cancel</button>
+        <button class="btn-primary" type="button" (click)="saveOrder()">
+          {{ panelMode === 'create' ? 'Create' : 'Save' }}
+        </button>
+      </div>
+    </div>
+
+    <form [formGroup]="form" class="panel-body">
+      <label class="form-field">
+        <span>Work Order Name</span>
+        <input type="text" formControlName="name" placeholder="Enter name" />
+      </label>
+
+      <label class="form-field">
+        <span>Status</span>
+        <ng-select
+          [ngClass]="getStatusClassByValue(form.value.status)"
+          [items]="statusOptions"
+          bindLabel="label"
+          bindValue="value"
+          [clearable]="false"
+          [searchable]="false"
+          formControlName="status"
+        >
+          <ng-template ng-option-tmp let-item="item">
+            <span class="status-pill" [ngClass]="getStatusClassByValue(item.value)">
+              {{ item.label }}
+            </span>
+          </ng-template>
+        </ng-select>
+      </label>
+
+      <label class="form-field">
+        <span>End date</span>
+        <input
+          type="text"
+          class="date-input-field"
+          ngbDatepicker
+          #endPicker="ngbDatepicker"
+          formControlName="endDate"
+          placeholder="MM.DD.YYYY"
+          (click)="endPicker.toggle()"
+        />
+      </label>
+
+      <label class="form-field">
+        <span>Start date</span>
+        <input
+          type="text"
+          class="date-input-field"
+          ngbDatepicker
+          #startPicker="ngbDatepicker"
+          formControlName="startDate"
+          placeholder="MM.DD.YYYY"
+          (click)="startPicker.toggle()"
+        />
+      </label>
+
+      <div class="form-error" *ngIf="dateError">{{ dateError }}</div>
+    </form>
+
+  </aside>
+</div>
+

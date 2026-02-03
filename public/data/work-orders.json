@@ -1,0 +1,129 @@
+{
+  "workCenters": [
+    {
+      "docId": "wc-genesis",
+      "docType": "workCenter",
+      "data": {
+        "name": "Genesis Line"
+      }
+    },
+    {
+      "docId": "wc-atlas",
+      "docType": "workCenter",
+      "data": {
+        "name": "Atlas Assembly"
+      }
+    },
+    {
+      "docId": "wc-orion",
+      "docType": "workCenter",
+      "data": {
+        "name": "Orion Fabrication"
+      }
+    },
+    {
+      "docId": "wc-nova",
+      "docType": "workCenter",
+      "data": {
+        "name": "Nova Finishing"
+      }
+    },
+    {
+      "docId": "wc-luna",
+      "docType": "workCenter",
+      "data": {
+        "name": "Luna QA"
+      }
+    }
+  ],
+  "workOrders": [
+    {
+      "docId": "wo-wc-genesis-0001",
+      "docType": "workOrder",
+      "data": {
+        "name": "Genesis Intake Batch",
+        "status": "open",
+        "startDate": "2025-12-05",
+        "endDate": "2026-03-02",
+        "workCenterId": "wc-genesis"
+      }
+    },
+    {
+      "docId": "wo-wc-genesis-0002",
+      "docType": "workOrder",
+      "data": {
+        "name": "Genesis Frame Run",
+        "workCenterId": "wc-genesis",
+        "status": "in-progress",
+        "startDate": "2025-12-15",
+        "endDate": "2026-03-10"
+      }
+    },
+    {
+      "docId": "wo-wc-atlas-0001",
+      "docType": "workOrder",
+      "data": {
+        "name": "Atlas Module Build",
+        "workCenterId": "wc-atlas",
+        "status": "complete",
+        "startDate": "2025-11-25",
+        "endDate": "2026-02-20"
+      }
+    },
+    {
+      "docId": "wo-wc-atlas-0002",
+      "docType": "workOrder",
+      "data": {
+        "name": "Atlas Reinforcement",
+        "workCenterId": "wc-atlas",
+        "status": "blocked",
+        "startDate": "2025-12-20",
+        "endDate": "2026-03-18"
+      }
+    },
+    {
+      "docId": "wo-wc-orion-0001",
+      "docType": "workOrder",
+      "data": {
+        "name": "Orion Plate Cut",
+        "workCenterId": "wc-orion",
+        "status": "open",
+        "startDate": "2025-11-10",
+        "endDate": "2026-02-08"
+      }
+    },
+    {
+      "docId": "wo-wc-orion-0002",
+      "docType": "workOrder",
+      "data": {
+        "name": "Orion Weld Prep",
+        "workCenterId": "wc-orion",
+        "status": "in-progress",
+        "startDate": "2025-12-01",
+        "endDate": "2026-02-28"
+      }
+    },
+    {
+      "docId": "wo-wc-nova-0001",
+      "docType": "workOrder",
+      "data": {
+        "name": "Nova Paint Pass",
+        "workCenterId": "wc-nova",
+        "status": "complete",
+        "startDate": "2025-12-08",
+        "endDate": "2026-02-25"
+      }
+    },
+    {
+      "docId": "wo-wc-luna-0001",
+      "docType": "workOrder",
+      "data": {
+        "name": "Luna Inspection",
+        "workCenterId": "wc-luna",
+        "status": "blocked",
+        "startDate": "2025-12-28",
+        "endDate": "2026-03-25"
+      }
+    }
+  ]
+}
